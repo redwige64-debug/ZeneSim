@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>ZeneSim</title>
+
+<script src="https://cdn.jsdelivr.net/npm/emailjs-com@3/dist/email.min.js"></script>
+
+<style>
+body {
+  font-family: Arial;
+  margin: 0;
+  background: url("https://images.unsplash.com/photo-1502920917128-1aa500764cbd") no-repeat center/cover;
+  color: white;
+}
+
+.overlay {
+  background: rgba(0,0,0,0.75);
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.box {
+  background: rgba(255,255,255,0.1);
+  backdrop-filter: blur(10px);
+  padding: 25px;
+  border-radius: 12px;
+  width: 340px;
+  text-align: center;
+}
+
+input, button {
+  width: 100%;
+  padding: 10px;
+  margin-top: 10px;
+  border-radius: 6px;
+  border: none;
+}
+
+button {
+  background: #00c896;
+  color: white;
+  cursor: pointer;
+}
+
+.toggle {
+  position: absolute;
+  right: 15px;
+  top: 13px;
+  cursor: pointer;
+  color: black;
+}
+
+.password-box {
+  position: relative;
+}
+
+#app {
+  display: none;
+}
+</style>
+</head>
+
+<body>
+
+<div class="overlay">
+
+<div class="box" id="loginBox">
+  <h2>🌍 ZeneSim</h2>
+
+  <input type="text" id="contact" placeholder="Email ou numéro">
+
+  <div class="password-box">
+    <input type="password" id="password" placeholder="Mot de passe">
+    <span class="toggle" onclick="togglePass()">👁️</span>
+  </div>
+
+  <button onclick="login()">Se connecter</button>
+</div>
+
+<div class="box" id="app">
+  <h2>Bienvenue sur ZeneSim 🌍</h2>
+  <p id="welcome"></p>
+</div>
+
+</div>
+
+<script>
+
+// 🔑 INIT EMAILJS
+emailjs.init("ReXVuOkr6w4spY5su");
+
+// 👁️ SHOW / HIDE PASSWORD
+function togglePass(){
+  let p = document.getElementById("password");
+  p.type = p.type === "password" ? "text" : "password";
+}
+
+// 🚀 LOGIN FUNCTION
+function login(){
+
+  let contact = document.getElementById("contact").value;
+  let password = document.getElementById("password").value;
+
+  let user = JSON.parse(localStorage.getItem("user"));
+
+  if(user && user.contact === contact && user.password === password){
+
+    document.getElementById("loginBox").style.display = "none";
+    document.getElementById("app").style.display = "block";
+
+    document.getElementById("welcome").innerText =
+      "Bonjour " + user.nom + " " + user.prenom;
+
+    // 📧 EMAIL AUTOMATIQUE
+    emailjs.send(
+      "service_abc123",
+      "template_wve43qd",
+      {
+        name: user.nom,
+        contact: user.contact,
+        time: new Date().toLocaleString()
+      }
+    )
+    .then(() => {
+      console.log("Email envoyé ✅");
+    })
+    .catch((error) => {
+      console.log("Erreur email ❌", error);
+    });
+
+  } else {
+    alert("Identifiants incorrects ❌");
+  }
+}
+
+</script>
+
+</body>
+</html>
